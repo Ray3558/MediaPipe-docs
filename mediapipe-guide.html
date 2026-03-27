@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediaPipe Holistic 說明文件 — ppp2 專案</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #23273a;
+      --border: #2e3352;
+      --accent: #00cff7;
+      --accent2: #ffa500;
+      --green: #00ff88;
+      --red: #ff4466;
+      --yellow: #ffdd44;
+      --text: #e8eaf0;
+      --muted: #8b92b0;
+      --code-bg: #131620;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #0a0e1a 0%, #141829 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 40px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(0,207,247,0.08) 0%, transparent 70%);
+    }
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #fff;
+      position: relative;
+    }
+    header h1 span { color: var(--accent); }
+    header p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      position: relative;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      border: 1px solid;
+      position: relative;
+    }
+    .badge-cyan { border-color: var(--accent); color: var(--accent); }
+    .badge-orange { border-color: var(--accent2); color: var(--accent2); margin-left: 8px; }
+
+    /* ── Nav ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    nav a {
+      display: block;
+      padding: 14px 18px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    nav a:hover { color: var(--text); border-bottom-color: var(--accent); }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 40px;
+    }
+    section { margin-bottom: 60px; }
+    section:last-child { margin-bottom: 0; }
+
+    h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2 .icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 28px 0 12px;
+    }
+    p { color: var(--text); margin-bottom: 12px; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── Cards ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: var(--accent); }
+    .card-icon { font-size: 2rem; margin-bottom: 12px; }
+    .card h4 { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 6px; }
+    .card p { font-size: 0.88rem; color: var(--muted); margin: 0; }
+    .card .count {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    /* ── Code ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-size: 0.87rem;
+      line-height: 1.65;
+      margin: 16px 0;
+    }
+    code {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      color: #c9d1e0;
+    }
+    pre code { background: none; padding: 0; }
+    .kw { color: #c678dd; }
+    .fn { color: #61afef; }
+    .str { color: #98c379; }
+    .num { color: #d19a66; }
+    .cm { color: #5c6370; font-style: italic; }
+    .prop { color: var(--accent); }
+    .type { color: #e5c07b; }
+
+    /* ── Landmarks diagram ── */
+    .landmark-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .landmark-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .landmark-box h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .landmark-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .lm-chip {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid;
+      font-family: monospace;
+    }
+    .lm-pose { border-color: rgba(255,255,255,0.3); color: #ccc; }
+    .lm-left { border-color: rgba(255,165,0,0.5); color: var(--accent2); }
+    .lm-right { border-color: rgba(0,207,247,0.5); color: var(--accent); }
+    .lm-face { border-color: rgba(255,255,255,0.2); color: #aaa; }
+
+    /* ── Flow diagram ── */
+    .flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0;
+      margin: 20px 0;
+    }
+    .flow-step {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      text-align: center;
+      min-width: 120px;
+    }
+    .flow-step .label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .flow-step .value { font-size: 0.9rem; font-weight: 600; color: #fff; }
+    .flow-arrow {
+      padding: 0 8px;
+      color: var(--muted);
+      font-size: 1.3rem;
+    }
+    .flow-step.accent { border-color: var(--accent); }
+    .flow-step.accent .value { color: var(--accent); }
+    .flow-step.green { border-color: var(--green); }
+    .flow-step.green .value { color: var(--green); }
+
+    /* ── Quadrant diagram ── */
+    .quadrant-demo {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 16/9;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 35fr 30fr 35fr;
+      position: relative;
+    }
+    .q-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .q-up   { background: rgba(0,255,136,0.12); color: var(--green); border-bottom: 1px solid rgba(0,255,136,0.2); }
+    .q-mid  { background: rgba(255,255,255,0.04); color: var(--muted); grid-column: 1 / -1; border-top: 1px dashed rgba(255,255,255,0.1); border-bottom: 1px dashed rgba(255,255,255,0.1); }
+    .q-down { background: rgba(255,68,102,0.12); color: var(--red); border-top: 1px solid rgba(255,68,102,0.2); }
+    .q-label {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      writing-mode: vertical-rl;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .quadrant-wrapper {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .quadrant-legend { flex: 1; min-width: 200px; }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Options table ── */
+    .opts-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .opts-table th {
+      background: var(--surface2);
+      padding: 10px 16px;
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .opts-table td {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .opts-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .opts-table .opt-key { font-family: monospace; color: var(--accent); }
+    .opts-table .opt-val { color: var(--accent2); font-family: monospace; }
+    .opts-table .opt-desc { color: var(--muted); }
+
+    /* ── Finger diagram ── */
+    .finger-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      max-width: 480px;
+    }
+    .finger-col { text-align: center; }
+    .finger-col .fname {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .joint {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-family: monospace;
+      margin: 0 auto 4px;
+      color: var(--muted);
+    }
+    .joint.tip { border-color: var(--accent); color: var(--accent); background: rgba(0,207,247,0.1); }
+    .joint.pip { border-color: rgba(0,207,247,0.4); color: #aaa; }
+    .joint.mcp { border-color: rgba(0,207,247,0.2); color: #666; }
+    .joint-line {
+      width: 2px;
+      height: 10px;
+      background: var(--border);
+      margin: 0 auto;
+    }
+    .up-arrow {
+      text-align: center;
+      color: var(--green);
+      font-size: 1.2rem;
+      margin-top: 8px;
+    }
+    .down-arrow { color: var(--red); }
+
+    /* ── Blur diagram ── */
+    .blur-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .blur-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .blur-step .step-num {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #000;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 10px;
+    }
+    .blur-step h4 { font-size: 0.9rem; color: #fff; margin-bottom: 6px; }
+    .blur-step p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+
+    /* ── Alert ── */
+    .alert {
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 0.88rem;
+      margin: 16px 0;
+      display: flex;
+      gap: 12px;
+    }
+    .alert-info { background: rgba(0,207,247,0.08); border: 1px solid rgba(0,207,247,0.25); color: #a8e8f5; }
+    .alert-warn { background: rgba(255,221,68,0.08); border: 1px solid rgba(255,221,68,0.25); color: #f5e8a8; }
+    .alert span { flex-shrink: 0; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 32px 20px; }
+      header h1 { font-size: 1.7rem; }
+      .container { padding: 32px 20px; }
+      nav { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><span>MediaPipe Holistic</span> 說明文件</h1>
+  <p>ppp2 專案 — 體感辨識控制系統技術說明</p>
+  <div>
+    <span class="badge badge-cyan">MediaPipe Holistic v0.5</span>
+    <span class="badge badge-orange">Angular 21 + TypeScript</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#overview">概覽</a>
+  <a href="#pipeline">運作流程</a>
+  <a href="#options">初始化設定</a>
+  <a href="#landmarks">關鍵點說明</a>
+  <a href="#fingers">手指辨識</a>
+  <a href="#quadrant">象限控制</a>
+  <a href="#blur">背景模糊</a>
+  <a href="#drawing">骨架繪製</a>
+  <a href="#code">完整程式碼</a>
+</nav>
+
+<div class="container">
+
+  <!-- ── Overview ── -->
+  <section id="overview">
+    <h2><span class="icon">🧠</span> 什麼是 MediaPipe Holistic？</h2>
+    <p>
+      <strong>MediaPipe Holistic</strong> 是 Google 開發的全身姿態辨識方案，能在單一 pipeline 中同時偵測
+      <strong>臉部 468 個關鍵點</strong>、<strong>身體 33 個姿態點</strong>、以及<strong>左右手各 21 個關鍵點</strong>，
+      並提供背景分割遮罩（segmentation mask）。
+    </p>
+    <p>
+      本專案使用 MediaPipe Holistic 分析 Webcam 影像，追蹤使用者的手腕位置與手指數量，
+      作為遊戲控制指令（<code>up</code> / <code>down</code> / <code>stop</code>）的輸入來源。
+    </p>
+
+    <div class="card-grid" style="margin-top: 24px;">
+      <div class="card">
+        <div class="card-icon">🦴</div>
+        <div class="count">33</div>
+        <h4>身體姿態點（Pose）</h4>
+        <p>追蹤全身骨架，本專案使用手腕（#15、#16）判斷控制方向。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">✋</div>
+        <div class="count">21 × 2</div>
+        <h4>手部關鍵點（Hands）</h4>
+        <p>左右手各 21 個點，用於手指伸展狀態計算。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">😊</div>
+        <div class="count">468</div>
+        <h4>臉部網格點（Face）</h4>
+        <p>高精度臉部輪廓，含虹膜追蹤（refineFaceLandmarks）。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">✂️</div>
+        <div class="count">1</div>
+        <h4>分割遮罩（Segmentation）</h4>
+        <p>人像與背景分離，用於即時背景模糊效果。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Pipeline ── -->
+  <section id="pipeline">
+    <h2><span class="icon">🔄</span> 完整運作流程</h2>
+    <p>每一幀影像從 Webcam 讀取到最終送出 P2P 指令，經歷以下步驟：</p>
+
+    <div class="flow" style="margin: 24px 0; flex-wrap: wrap; gap: 8px;">
+      <div class="flow-step"><div class="label">步驟 1</div><div class="value">📷 Webcam</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="label">步驟 2</div><div class="value">▶ &lt;video&gt; 隱藏</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step accent"><div class="label">步驟 3</div><div class="value">🧠 holistic.send()</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="label">步驟 4</div><div class="value">📦 onResults()</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="label">步驟 5</div><div class="value">🎨 redrawCanvas()</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step green"><div class="label">步驟 6</div><div class="value">📡 P2P 指令</div></div>
+    </div>
+
+    <h3>requestAnimationFrame 迴圈</h3>
+    <p>
+      系統透過 <code>requestAnimationFrame</code> 建立每幀處理迴圈，每幀調用
+      <code>holistic.send()</code> 非同步處理影像，完成後重繪 Canvas：
+    </p>
+<pre><code><span class="kw">const</span> <span class="fn">processFrame</span> = <span class="kw">async</span> () => {
+  <span class="cm">// 等待影像就緒</span>
+  <span class="kw">if</span> (video.readyState < <span class="num">2</span>) {
+    <span class="fn">requestAnimationFrame</span>(processFrame);
+    <span class="kw">return</span>;
+  }
+
+  <span class="cm">// 送入 MediaPipe 處理（非同步）</span>
+  <span class="kw">await</span> holistic.<span class="fn">send</span>({ image: video });
+
+  <span class="cm">// 結果已存入 holisticResults，重繪畫面</span>
+  <span class="fn">redrawCanvas</span>();
+
+  <span class="fn">requestAnimationFrame</span>(processFrame);
+};
+<span class="fn">requestAnimationFrame</span>(processFrame);
+</code></pre>
+
+    <div class="alert alert-info">
+      <span>ℹ️</span>
+      <div>
+        <code>holistic.send()</code> 是非同步的，它把影像送入 MediaPipe 的 WASM 引擎處理。
+        辨識結果會透過 <code>holistic.onResults()</code> 回調函式接收，存入 <code>holisticResults</code>，
+        下一次 <code>redrawCanvas()</code> 時才會使用最新結果。
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Options ── -->
+  <section id="options">
+    <h2><span class="icon">⚙️</span> 初始化設定說明</h2>
+    <p>本專案使用以下設定初始化 Holistic 模型：</p>
+
+<pre><code><span class="kw">const</span> holistic = <span class="kw">new</span> <span class="type">Holistic</span>({
+  <span class="prop">locateFile</span>: (file) =>
+    <span class="str">`https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/${file}`</span>
+});
+
+holistic.<span class="fn">setOptions</span>({
+  <span class="prop">modelComplexity</span>:       <span class="num">2</span>,     <span class="cm">// 模型精度 (0/1/2)</span>
+  <span class="prop">smoothLandmarks</span>:       <span class="kw">true</span>,  <span class="cm">// 時間平滑，減少抖動</span>
+  <span class="prop">enableSegmentation</span>:    <span class="kw">true</span>,  <span class="cm">// 啟用人像分割遮罩</span>
+  <span class="prop">minDetectionConfidence</span>: <span class="num">0.5</span>,  <span class="cm">// 初次偵測門檻</span>
+  <span class="prop">minTrackingConfidence</span>:  <span class="num">0.7</span>,  <span class="cm">// 持續追蹤門檻</span>
+  <span class="prop">refineFaceLandmarks</span>:   <span class="kw">true</span>,  <span class="cm">// 啟用虹膜精細追蹤</span>
+});
+</code></pre>
+
+    <table class="opts-table" style="margin-top: 20px;">
+      <thead>
+        <tr>
+          <th>參數</th>
+          <th>本專案值</th>
+          <th>說明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="opt-key">modelComplexity</td>
+          <td class="opt-val">2</td>
+          <td class="opt-desc">模型複雜度。0 = 輕量快速，1 = 平衡，2 = 最高精度（較耗 GPU）。本專案使用最高精度確保手腕定位準確。</td>
+        </tr>
+        <tr>
+          <td class="opt-key">smoothLandmarks</td>
+          <td class="opt-val">true</td>
+          <td class="opt-desc">對關鍵點座標進行時序濾波，消除幀間抖動，使視覺骨架更穩定。</td>
+        </tr>
+        <tr>
+          <td class="opt-key">enableSegmentation</td>
+          <td class="opt-val">true</td>
+          <td class="opt-desc">輸出 <code>results.segmentationMask</code>，用於背景模糊功能。開啟會增加約 10–15% 處理時間。</td>
+        </tr>
+        <tr>
+          <td class="opt-key">minDetectionConfidence</td>
+          <td class="opt-val">0.5</td>
+          <td class="opt-desc">初次偵測（未追蹤狀態）的最低信心值。低於此值不回傳關鍵點。</td>
+        </tr>
+        <tr>
+          <td class="opt-key">minTrackingConfidence</td>
+          <td class="opt-val">0.7</td>
+          <td class="opt-desc">持續追蹤的最低信心值。高於 minDetectionConfidence，確保追蹤穩定後才放寬條件。</td>
+        </tr>
+        <tr>
+          <td class="opt-key">refineFaceLandmarks</td>
+          <td class="opt-val">true</td>
+          <td class="opt-desc">啟用 iris 虹膜模型，將眼部精度從 4 點提升至 5 點，支援 <code>FACEMESH_LEFT_IRIS</code> / <code>FACEMESH_RIGHT_IRIS</code>。</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── Landmarks ── -->
+  <section id="landmarks">
+    <h2><span class="icon">📍</span> 關鍵點（Landmarks）說明</h2>
+    <p>
+      MediaPipe 所有座標均為<strong>正規化值（0.0 ~ 1.0）</strong>，
+      <code>x</code> 為水平位置（左→右），<code>y</code> 為垂直位置（上→下），
+      <code>z</code> 為深度（負值=較靠近攝影機）。
+      Pose landmarks 另含 <code>visibility</code>（0~1）表示可見度。
+    </p>
+
+    <div class="landmark-container" style="margin-top: 20px;">
+
+      <div class="landmark-box">
+        <h4 style="color: #fff;">🦴 Pose — 33 個身體關鍵點（本專案使用）</h4>
+        <div class="landmark-list">
+          <span class="lm-chip lm-left">#15 左手腕 ★</span>
+          <span class="lm-chip lm-right">#16 右手腕 ★</span>
+          <span class="lm-chip lm-left">#11 左肩</span>
+          <span class="lm-chip lm-right">#12 右肩</span>
+          <span class="lm-chip lm-left">#13 左肘</span>
+          <span class="lm-chip lm-right">#14 右肘</span>
+          <span class="lm-chip lm-left">#23 左髖</span>
+          <span class="lm-chip lm-right">#24 右髖</span>
+          <span class="lm-chip lm-pose">#0 鼻子</span>
+          <span class="lm-chip lm-pose">#1~6 眼/耳</span>
+          <span class="lm-chip lm-pose">#25~32 腿部</span>
+        </div>
+        <p style="margin-top: 12px; font-size: 0.82rem; color: var(--muted);">
+          ★ 標記為本專案控制邏輯直接使用的關鍵點
+        </p>
+      </div>
+
+      <div class="landmark-box">
+        <h4 style="color: #fff;">✋ Hand — 每手 21 個關鍵點（控制手指計數）</h4>
+        <div class="landmark-list">
+          <span class="lm-chip lm-right">#0 手腕</span>
+          <span class="lm-chip lm-right">#1–4 拇指</span>
+          <span class="lm-chip lm-right">#5–8 食指 ★</span>
+          <span class="lm-chip lm-right">#9–12 中指 ★</span>
+          <span class="lm-chip lm-right">#13–16 無名指 ★</span>
+          <span class="lm-chip lm-right">#17–20 小指 ★</span>
+        </div>
+        <p style="margin-top: 12px; font-size: 0.82rem; color: var(--muted);">
+          ★ 用於伸展判斷的手指（TIP/PIP/MCP 三點比較）
+        </p>
+      </div>
+
+      <div class="landmark-box">
+        <h4 style="color: #fff;">😊 Face — 468 個臉部網格點</h4>
+        <div class="landmark-list">
+          <span class="lm-chip lm-face">FACEMESH_CONTOURS</span>
+          <span class="lm-chip lm-face">FACEMESH_RIGHT_EYE</span>
+          <span class="lm-chip lm-face">FACEMESH_LEFT_EYE</span>
+          <span class="lm-chip lm-right">FACEMESH_RIGHT_IRIS</span>
+          <span class="lm-chip lm-left">FACEMESH_LEFT_IRIS</span>
+        </div>
+        <p style="margin-top: 12px; font-size: 0.82rem; color: var(--muted);">
+          僅用於視覺化繪製，不參與控制邏輯。
+        </p>
+      </div>
+
+      <div class="landmark-box">
+        <h4 style="color: #fff;">✂️ Segmentation Mask</h4>
+        <p style="font-size: 0.85rem; color: var(--muted);">
+          <code>results.segmentationMask</code> 是與影像同尺寸的灰階圖，
+          白色（=1）為人像區域，黑色（=0）為背景。
+          搭配 Canvas 合成模式實現即時背景模糊。
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Fingers ── -->
+  <section id="fingers">
+    <h2><span class="icon">✋</span> 手指計數邏輯</h2>
+    <p>
+      本專案使用 <strong>TIP &gt; PIP &gt; MCP 垂直比較法</strong>：
+      若手指尖端的 y 座標 &lt; PIP 關節 y 座標 &lt; MCP 關節 y 座標，
+      則判定該手指為<strong>伸展（extended）</strong>。
+    </p>
+
+    <div style="display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; margin-top: 24px;">
+      <div>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">手指關節層級示意（食指）</p>
+        <div class="finger-grid">
+          <div class="finger-col">
+            <div class="fname">食指</div>
+            <div class="joint tip">#8<br>TIP</div>
+            <div class="joint-line"></div>
+            <div class="joint pip">#7<br>DIP</div>
+            <div class="joint-line"></div>
+            <div class="joint pip">#6<br>PIP</div>
+            <div class="joint-line"></div>
+            <div class="joint mcp">#5<br>MCP</div>
+            <div class="up-arrow">↑ 伸展</div>
+          </div>
+          <div class="finger-col">
+            <div class="fname">中指</div>
+            <div class="joint tip">#12<br>TIP</div>
+            <div class="joint-line"></div>
+            <div class="joint pip">#11</div>
+            <div class="joint-line"></div>
+            <div class="joint pip">#10<br>PIP</div>
+            <div class="joint-line"></div>
+            <div class="joint mcp">#9<br>MCP</div>
+            <div class="up-arrow">↑ 伸展</div>
+          </div>
+          <div class="finger-col">
+            <div class="fname">無名指</div>
+            <div class="joint tip">#16<br>TIP</div>
+            <div class="joint-line"></div>
+            <div class="joint pip">#15</div>
+            <div class="joint-line"></div>
+            <div class="joint pip">#14<br>PIP</div>
+            <div class="joint-line"></div>
+            <div class="joint mcp">#13<br>MCP</div>
+            <div class="up-arrow">↑ 伸展</div>
+          </div>
+          <div class="finger-col">
+            <div class="fname">小指</div>
+            <div class="joint tip">#20<br>TIP</div>
+            <div class="joint-line"></div>
+            <div class="joint pip">#19</div>
+            <div class="joint-line"></div>
+            <div class="joint pip">#18<br>PIP</div>
+            <div class="joint-line"></div>
+            <div class="joint mcp">#17<br>MCP</div>
+            <div class="up-arrow">↑ 伸展</div>
+          </div>
+          <div class="finger-col">
+            <div class="fname">拇指</div>
+            <div class="joint tip" style="border-color: var(--accent2); color: var(--accent2);">#4<br>TIP</div>
+            <div class="joint-line"></div>
+            <div class="joint pip">#3<br>IP</div>
+            <div class="joint-line"></div>
+            <div class="joint mcp">#2<br>MCP</div>
+            <div class="up-arrow" style="color: var(--accent2);">← 水平判斷</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex: 1; min-width: 260px;">
+        <h3>四指判斷規則（y 軸）</h3>
+<pre><code><span class="cm">// tip.y < pip.y < mcp.y → 伸展</span>
+<span class="kw">if</span> (tip.y < pip.y && pip.y < mcp.y) {
+  count++;
+}
+</code></pre>
+
+        <h3>拇指特殊處理（x 軸）</h3>
+<pre><code><span class="cm">// 判斷左右手（依手腕與食指MCP相對位置）</span>
+<span class="kw">const</span> isRightHand = indexMcp.x < wrist.x;
+
+<span class="kw">if</span> (isRightHand) {
+  <span class="cm">// 右手：拇指尖往左 = 伸展</span>
+  <span class="kw">if</span> (TIP.x < IP.x && IP.x < MCP.x) count++;
+} <span class="kw">else</span> {
+  <span class="cm">// 左手：拇指尖往右 = 伸展</span>
+  <span class="kw">if</span> (TIP.x > IP.x && IP.x > MCP.x) count++;
+}
+</code></pre>
+        <div class="alert alert-warn" style="margin-top: 16px;">
+          <span>⚠️</span>
+          <div>
+            座標系統為<strong>未翻轉的原始攝影機座標</strong>（x 越小越靠右手邊螢幕）。
+            Canvas 繪製時才做水平翻轉，辨識邏輯本身不受影響。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Quadrant ── -->
+  <section id="quadrant">
+    <h2><span class="icon">🎯</span> 象限控制邏輯</h2>
+    <p>
+      系統以手腕的 <code>y</code> 座標判斷控制意圖。畫面被分為三個水平帶，
+      搭配左右兩側形成六個區域，但控制指令僅看垂直位置：
+    </p>
+
+    <div class="quadrant-wrapper" style="margin-top: 24px;">
+      <div>
+        <div class="quadrant-demo">
+          <div class="q-zone q-up">↑ UP 區</div>
+          <div class="q-zone q-up">↑ UP 區</div>
+          <div class="q-zone q-mid">— STOP 中間帶 —</div>
+          <div class="q-zone q-down">↓ DOWN 區</div>
+          <div class="q-zone q-down">↓ DOWN 區</div>
+        </div>
+        <p style="text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 8px;">
+          畫面象限示意（正規化座標）
+        </p>
+      </div>
+
+      <div class="quadrant-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--green);"></div>
+          <div>
+            <strong style="color: var(--green);">UP 區</strong><br>
+            <span style="font-size: 0.85rem; color: var(--muted);">y &lt; 0.35 → 發送 <code>up</code> 指令</span>
+          </div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--muted);"></div>
+          <div>
+            <strong style="color: var(--muted);">STOP 帶</strong><br>
+            <span style="font-size: 0.85rem; color: var(--muted);">0.35 ≤ y ≤ 0.65 → 發送 <code>stop</code> 指令</span>
+          </div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--red);"></div>
+          <div>
+            <strong style="color: var(--red);">DOWN 區</strong><br>
+            <span style="font-size: 0.85rem; color: var(--muted);">y &gt; 0.65 → 發送 <code>down</code> 指令</span>
+          </div>
+        </div>
+        <div style="margin-top: 20px; padding: 14px; background: var(--surface); border-radius: 8px; border: 1px solid var(--border);">
+          <p style="font-size: 0.85rem; margin-bottom: 8px; color: #fff;"><strong>發送頻率限制</strong></p>
+          <p style="font-size: 0.82rem; color: var(--muted);">
+            每 <strong>200ms</strong> 最多發送一次指令，避免 DataChannel 過載。
+          </p>
+          <p style="font-size: 0.82rem; color: var(--muted); margin-top: 6px;">
+            手腕可見度需 &gt; 0.5 才納入判斷，避免手腕移出畫面時誤觸發。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h3>判斷程式碼</h3>
+<pre><code><span class="kw">const</span> UP_THRESHOLD   = <span class="num">0.35</span>;
+<span class="kw">const</span> DOWN_THRESHOLD = <span class="num">0.65</span>;
+<span class="kw">const</span> VISIBILITY     = <span class="num">0.5</span>;
+
+<span class="cm">// 篩選可見的手腕</span>
+<span class="kw">const</span> controlLandmarks = [];
+<span class="kw">if</span> (leftWrist?.visibility  > VISIBILITY) controlLandmarks.<span class="fn">push</span>(leftWrist);
+<span class="kw">if</span> (rightWrist?.visibility > VISIBILITY) controlLandmarks.<span class="fn">push</span>(rightWrist);
+
+<span class="cm">// 判斷象限激活（任一手腕滿足即觸發）</span>
+<span class="kw">const</span> topActive    = controlLandmarks.<span class="fn">some</span>(lm => lm.y < UP_THRESHOLD);
+<span class="kw">const</span> bottomActive = controlLandmarks.<span class="fn">some</span>(lm => lm.y > DOWN_THRESHOLD);
+
+<span class="cm">// 決定最終指令</span>
+<span class="kw">let</span> command = <span class="str">'stop'</span>;
+<span class="kw">if</span>      (topActive)    command = <span class="str">'up'</span>;
+<span class="kw">else if</span> (bottomActive) command = <span class="str">'down'</span>;
+
+<span class="cm">// 透過 WebRTC DataChannel 送出</span>
+dataChannel.<span class="fn">send</span>(<span class="type">JSON</span>.<span class="fn">stringify</span>({ command }));
+</code></pre>
+  </section>
+
+  <!-- ── Blur ── -->
+  <section id="blur">
+    <h2><span class="icon">🌫️</span> 背景模糊實作</h2>
+    <p>
+      當使用者啟用背景模糊時，系統利用 MediaPipe 提供的 <code>segmentationMask</code>
+      搭配 Canvas 2D 的 <strong>globalCompositeOperation</strong> 實現人像保留、背景模糊的效果：
+    </p>
+
+    <div class="blur-steps" style="margin-top: 20px;">
+      <div class="blur-step">
+        <div class="step-num">1</div>
+        <h4>繪製人像遮罩</h4>
+        <p>將 <code>segmentationMask</code>（白=人像）畫到 Canvas，建立裁切範圍。</p>
+      </div>
+      <div class="blur-step">
+        <div class="step-num">2</div>
+        <h4>source-in 合成</h4>
+        <p>設定 <code>source-in</code>，只保留遮罩白色區域（人像）的原始影像像素。</p>
+      </div>
+      <div class="blur-step">
+        <div class="step-num">3</div>
+        <h4>destination-over 合成</h4>
+        <p>將套用 <code>blur(8px)</code> 的整幅影像疊在人像<em>後方</em>，形成模糊背景。</p>
+      </div>
+      <div class="blur-step">
+        <div class="step-num">4</div>
+        <h4>重置狀態</h4>
+        <p>恢復 <code>filter: none</code> 和 <code>source-over</code>，繼續繪製骨架覆蓋層。</p>
+      </div>
+    </div>
+
+<pre><code><span class="cm">// 步驟 1：遮罩作為裁切來源</span>
+ctx.<span class="fn">drawImage</span>(results.segmentationMask, <span class="num">0</span>, <span class="num">0</span>, w, h);
+
+<span class="cm">// 步驟 2：只在遮罩白色區域繪製清晰人像</span>
+ctx.globalCompositeOperation = <span class="str">'source-in'</span>;
+ctx.<span class="fn">drawImage</span>(originalImage, <span class="num">0</span>, <span class="num">0</span>, w, h);
+
+<span class="cm">// 步驟 3：在人像後方疊入模糊背景</span>
+ctx.globalCompositeOperation = <span class="str">'destination-over'</span>;
+ctx.filter = <span class="str">'blur(8px)'</span>;
+ctx.<span class="fn">drawImage</span>(originalImage, <span class="num">0</span>, <span class="num">0</span>, w, h);
+
+<span class="cm">// 步驟 4：重置</span>
+ctx.filter = <span class="str">'none'</span>;
+ctx.globalCompositeOperation = <span class="str">'source-over'</span>;
+</code></pre>
+  </section>
+
+  <!-- ── Drawing ── -->
+  <section id="drawing">
+    <h2><span class="icon">🎨</span> 骨架繪製說明</h2>
+    <p>
+      使用 MediaPipe 的 <code>drawing_utils.js</code> 提供的 <code>drawConnectors()</code>
+      與 <code>drawLandmarks()</code> 函式繪製骨架，不需手動計算連線。
+    </p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4 style="color: #fff; margin-bottom: 10px;">🦴 身體骨架</h4>
+        <p>白色連線 + 彩色節點</p>
+        <ul style="margin-top: 10px; padding-left: 16px; font-size: 0.85rem; color: var(--muted);">
+          <li style="color: var(--accent2);">● 左側關節 — 橙色 (#FFA500)</li>
+          <li style="color: var(--accent); margin-top: 4px;">● 右側關節 — 青藍色 (#00CFF7)</li>
+          <li style="margin-top: 4px;">● 手腕節點 — 半徑 15（特別放大）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="color: #fff; margin-bottom: 10px;">✋ 手部骨架</h4>
+        <p>白色連線 + 彩色節點</p>
+        <ul style="margin-top: 10px; padding-left: 16px; font-size: 0.85rem; color: var(--muted);">
+          <li style="color: var(--accent2);">● 左手 — 橙色 (#FFA500)</li>
+          <li style="color: var(--accent); margin-top: 4px;">● 右手 — 青藍色 (#00CFF7)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="color: #fff; margin-bottom: 10px;">😊 臉部網格</h4>
+        <p>細線輪廓 + 虹膜追蹤</p>
+        <ul style="margin-top: 10px; padding-left: 16px; font-size: 0.85rem; color: var(--muted);">
+          <li>● 輪廓 / 眼框 — 白色</li>
+          <li style="color: var(--accent); margin-top: 4px;">● 右眼虹膜 — 青藍色</li>
+          <li style="color: var(--accent2); margin-top: 4px;">● 左眼虹膜 — 橙色</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>水平鏡像修正</h3>
+    <p>
+      Webcam 預設輸出鏡像影像（selfie mode），本專案在 Canvas 最外層做一次水平翻轉，
+      使畫面呈現<strong>非鏡像的真實方向</strong>：
+    </p>
+<pre><code>ctx.<span class="fn">translate</span>(canvas.width, <span class="num">0</span>);
+ctx.<span class="fn">scale</span>(<span class="num">-1</span>, <span class="num">1</span>);
+<span class="cm">// 此後所有繪製都是翻轉後的座標空間</span>
+
+<span class="cm">// 文字需反向翻轉才能正確顯示：</span>
+ctx.<span class="fn">translate</span>(textX, textY);
+ctx.<span class="fn">scale</span>(<span class="num">-1</span>, <span class="num">1</span>);
+ctx.<span class="fn">fillText</span>(text, <span class="num">0</span>, <span class="num">0</span>);
+</code></pre>
+  </section>
+
+  <!-- ── Code ── -->
+  <section id="code">
+    <h2><span class="icon">📦</span> 完整初始化流程</h2>
+    <p>從引入腳本到開始推論的完整步驟：</p>
+
+<pre><code><span class="cm">// 1. 動態載入 CDN 腳本（無需 npm 安裝）</span>
+<span class="kw">function</span> <span class="fn">loadScript</span>(url) {
+  <span class="kw">return new</span> <span class="type">Promise</span>((resolve, reject) => {
+    <span class="kw">const</span> script = document.<span class="fn">createElement</span>(<span class="str">'script'</span>);
+    script.src = url;
+    script.crossOrigin = <span class="str">'anonymous'</span>;
+    script.onload  = resolve;
+    script.onerror = reject;
+    document.head.<span class="fn">appendChild</span>(script);
+  });
+}
+
+<span class="kw">await</span> <span class="type">Promise</span>.<span class="fn">all</span>([
+  <span class="fn">loadScript</span>(<span class="str">'https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.../drawing_utils.js'</span>),
+  <span class="fn">loadScript</span>(<span class="str">'https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.../holistic.js'</span>),
+]);
+
+<span class="cm">// 2. 建立 Holistic 實例並設定選項</span>
+<span class="kw">const</span> holistic = <span class="kw">new</span> <span class="type">Holistic</span>({ locateFile: f => <span class="str">`https://.../holistic@0.5.../${f}`</span> });
+holistic.<span class="fn">setOptions</span>({ modelComplexity: <span class="num">2</span>, smoothLandmarks: <span class="kw">true</span>, ... });
+
+<span class="cm">// 3. 綁定結果回調</span>
+holistic.<span class="fn">onResults</span>((results) => {
+  <span class="cm">// results.poseLandmarks      — 身體 33 點</span>
+  <span class="cm">// results.leftHandLandmarks  — 左手 21 點</span>
+  <span class="cm">// results.rightHandLandmarks — 右手 21 點</span>
+  <span class="cm">// results.faceLandmarks      — 臉部 468 點</span>
+  <span class="cm">// results.segmentationMask   — 人像分割圖</span>
+  <span class="cm">// results.image              — 原始影像幀</span>
+  holisticResults = results;
+});
+
+<span class="cm">// 4. 開啟攝影機</span>
+<span class="kw">const</span> stream = <span class="kw">await</span> navigator.mediaDevices.<span class="fn">getUserMedia</span>({
+  video: { width: <span class="num">1280</span>, height: <span class="num">720</span> }
+});
+video.srcObject = stream;
+<span class="kw">await</span> video.<span class="fn">play</span>();
+
+<span class="cm">// 5. 逐幀推論迴圈</span>
+<span class="kw">const</span> <span class="fn">loop</span> = <span class="kw">async</span> () => {
+  <span class="kw">await</span> holistic.<span class="fn">send</span>({ image: video });
+  <span class="cm">// 使用 holisticResults 更新畫面...</span>
+  <span class="fn">requestAnimationFrame</span>(loop);
+};
+<span class="fn">requestAnimationFrame</span>(loop);
+</code></pre>
+
+    <div class="alert alert-info" style="margin-top: 24px;">
+      <span>📌</span>
+      <div>
+        <strong>WASM 模型載入時間：</strong>首次執行時 MediaPipe 需從 CDN 下載並初始化 WASM 模型（約 5–15 秒，視網路速度）。
+        本專案透過 <code>loadingMessage</code> signal 顯示「Initializing pose model...」的進度提示。
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  ppp2 專案 — MediaPipe Holistic 說明文件 ·
+  <a href="https://google.github.io/mediapipe/solutions/holistic" style="color: var(--accent); text-decoration: none;" target="_blank">MediaPipe 官方文件</a>
+  · 使用版本：holistic@0.5.1675471629
+</footer>
+
+</body>
+</html>
